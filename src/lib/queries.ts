@@ -3,7 +3,29 @@ import { PrismaClient, type Prisma } from '@prisma/client';
 import { HERO_IMAGE, PARTNER_IMAGE, reviewsHome, type Category, type Product, type Review, type Shop } from './data';
 
 const g = globalThis as unknown as { prisma?: PrismaClient };
-export const db = g.prisma ?? new PrismaClient();
+
+/**
+ * Supabase's direct host (db.<ref>.supabase.co) is IPv6-only, which serverless hosts such as Vercel cannot reach.
+ * When DATABASE_URL uses it, connect through the project's IPv4 connection pooler instead (same credentials).
+ */
+export function resolveDatabaseUrl(raw = process.env.DATABASE_URL): string | undefined {
+  if (!raw) return raw;
+  try {
+    const u = new URL(raw);
+    const m = u.hostname.match(/^db\.([a-z0-9]+)\.supabase\.co$/);
+    if (!m || process.env.SUPABASE_DIRECT === '1') return raw;
+    const region = process.env.SUPABASE_POOLER_HOST ?? 'aws-0-ap-southeast-2.pooler.supabase.com';
+    u.username = `${decodeURIComponent(u.username)}.${m[1]}`;
+    u.hostname = region;
+    u.port = '6543';
+    u.searchParams.set('pgbouncer', 'true');
+    if (!u.searchParams.has('connection_limit')) u.searchParams.set('connection_limit', '1');
+    return u.toString();
+  } catch { return raw; }
+}
+
+const url = resolveDatabaseUrl();
+export const db = g.prisma ?? new PrismaClient(url ? { datasources: { db: { url } } } : undefined);
 if (process.env.NODE_ENV !== 'production') g.prisma = db;
 
 const productInclude = { shop: { select: { slug: true, name: true, city: true } }, category: { select: { slug: true, name: true } } } satisfies Prisma.ProductInclude;

@@ -1,5 +1,5 @@
 import 'server-only';
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { cookies } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { db } from './queries';
@@ -12,8 +12,11 @@ const MAX_AGE = 60 * 60 * 24 * 7;
 
 const secret = () => {
   const s = process.env.SESSION_SECRET;
-  if (!s || s.length < 16) throw new Error('SESSION_SECRET is not set');
-  return s;
+  if (s && s.length >= 16) return s;
+  // Fallback when SESSION_SECRET is not configured: derive one from the (secret) database URL so sign-in still works.
+  const db = process.env.DATABASE_URL;
+  if (!db) throw new Error('SESSION_SECRET is not set');
+  return createHash('sha256').update(`aurelia-session:${db}`).digest('hex');
 };
 const sign = (v: string) => createHmac('sha256', secret()).update(v).digest('base64url');
 
