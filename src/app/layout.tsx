@@ -7,6 +7,10 @@ import { SiteFooter } from '@/components/site-footer';
 import { SITE } from '@/lib/data';
 import { listCategories } from '@/lib/queries';
 
+// Pages read the live database, so they render per request instead of at build time
+// (the build machine has no database access and would otherwise fail while prerendering).
+export const dynamic = 'force-dynamic';
+
 const serif = Cormorant_Garamond({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-serif' });
 const sans = Inter({ subsets: ['latin'], variable: '--font-sans' });
 
