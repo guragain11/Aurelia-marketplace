@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { randomBytes } from 'node:crypto';
+import { revalidateTag } from 'next/cache';
 import { db } from '@/lib/queries';
 import { COD_CITIES, orderInclude, orderInputSchema, toOrder } from '@/lib/orders';
 
@@ -45,6 +46,7 @@ export async function POST(req: Request) {
         include: orderInclude,
       });
     });
+    revalidateTag('catalog'); // stock changed
     return NextResponse.json(toOrder(order), { status: 201 });
   } catch (e) {
     if (e instanceof Error && e.message === 'STOCK') return NextResponse.json({ error: 'Stock changed while ordering. Please review your cart.' }, { status: 409 });

@@ -1,6 +1,6 @@
 import 'server-only';
 import { NextResponse } from 'next/server';
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, revalidateTag } from 'next/cache';
 import { randomBytes } from 'node:crypto';
 import { apiStaff, type Staff } from './auth';
 import { db } from './queries';
@@ -20,7 +20,7 @@ export async function guard(role?: 'ADMIN'): Promise<Staff | NextResponse> {
 export const isRes = (x: unknown): x is NextResponse => x instanceof NextResponse;
 
 /** Make public pages pick up admin changes immediately. */
-export const publish = () => { revalidatePath('/', 'layout'); };
+export const publish = () => { revalidateTag('catalog'); revalidatePath('/', 'layout'); };
 
 export const slugify = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'item';
 export const uniqueSlug = (s: string) => `${slugify(s)}-${randomBytes(2).toString('hex')}`;
