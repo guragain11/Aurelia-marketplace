@@ -1,0 +1,28 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html { scroll-behavior: smooth; }
+  body { @apply bg-white text-ink font-sans antialiased; }
+  h1, h2, h3, h4 { @apply font-serif font-medium tracking-tight; }
+  ::selection { background: #E3CFA2; color: #252525; }
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-page px-4 sm:px-6 lg:px-8; }
+  .eyebrow { @apply text-[11px] uppercase tracking-[0.22em] text-muted; }
+  .btn { @apply inline-flex items-center justify-center gap-2 px-6 py-3 text-[12px] font-medium uppercase tracking-[0.16em] transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-50; }
+  .btn-dark { @apply btn bg-ink text-white hover:bg-gold-dark; }
+  .btn-gold { @apply btn bg-gold text-white hover:bg-gold-dark; }
+  .btn-line { @apply btn border border-ink/30 text-ink hover:border-ink hover:bg-ink hover:text-white; }
+  .btn-light { @apply btn bg-white text-ink hover:bg-gold hover:text-white; }
+  .field { @apply w-full border border-ink/20 bg-white px-3.5 py-2.5 text-sm outline-none transition-colors placeholder:text-muted/70 focus:border-gold; }
+  .label { @apply mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-muted; }
+  .chip { @apply inline-flex items-center border border-ink/15 px-3 py-1.5 text-[11px] uppercase tracking-[0.14em] text-ink/80 transition-colors hover:border-ink; }
+  .chip-on { @apply border-ink bg-ink text-white hover:border-ink; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

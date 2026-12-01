@@ -1,0 +1,252 @@
+// Data model for the marketplace. ADMIN = super admin; VENDOR = shop manager (manages the shops they own).
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  CUSTOMER
+  VENDOR
+  ADMIN
+}
+
+enum ShopStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  SUSPENDED
+}
+
+enum OrderStatus {
+  PENDING
+  CONFIRMED
+  PACKED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+  REFUNDED
+}
+
+enum PaymentMethod {
+  ESEWA
+  KHALTI
+  BANK_TRANSFER
+  COD
+}
+
+model User {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String?
+  phone     String?
+  role      Role     @default(CUSTOMER)
+  passwordHash String?
+  createdAt DateTime @default(now())
+  shops     Shop[]
+  orders    Order[]
+  wishlist  Wishlist[]
+  reviews   Review[]
+}
+
+model Shop {
+  id           String     @id @default(cuid())
+  slug         String     @unique
+  name         String
+  tagline      String?
+  about        String?
+  address      String
+  city         String
+  district     String
+  phone        String
+  email        String
+  registration String?
+  panVat       String?
+  logoUrl      String?
+  coverUrl     String?
+  hours        String[]
+  rating       Float      @default(0)
+  reviewCount  Int        @default(0)
+  since        Int        @default(2020)
+  categorySlugs String[]
+  collections  String[]
+  policies     String[]
+  sampleReviews Json?
+  status       ShopStatus @default(PENDING)
+  verified     Boolean    @default(false)
+  createdAt    DateTime   @default(now())
+  ownerId      String
+  owner        User       @relation(fields: [ownerId], references: [id])
+  products     Product[]
+  reviews      Review[]
+  metalRates   MetalRate[]
+  orderItems   OrderItem[]
+  branches     Branch[]
+}
+
+// A physical branch of a shop. Products and order items can be tied to a branch.
+model Branch {
+  id        String      @id @default(cuid())
+  shopId    String
+  shop      Shop        @relation(fields: [shopId], references: [id], onDelete: Cascade)
+  name      String
+  address   String
+  city      String
+  phone     String?
+  createdAt DateTime    @default(now())
+  products  Product[]
+  orderItems OrderItem[]
+
+  @@index([shopId])
+}
+
+model Category {
+  id       String    @id @default(cuid())
+  slug     String    @unique
+  name     String
+  image    String?
+  blurb    String?
+  sortOrder Int      @default(0)
+  products Product[]
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  name        String
+  description String
+  price       Int
+  material    String
+  purity      String
+  weightGrams Decimal  @db.Decimal(8, 2)
+  stone       String?
+  sizes       String[]
+  stock       Int      @default(0)
+  collection  String?
+  images      String[]
+  compareAt   Int?
+  badge       String?
+  rating      Float    @default(0)
+  reviewCount Int      @default(0)
+  popularity  Int      @default(0)
+  sortOrder   Int      @default(0)
+  published   Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  shopId      String
+  shop        Shop     @relation(fields: [shopId], references: [id])
+  categoryId  String
+  category    Category @relation(fields: [categoryId], references: [id])
+  branchId    String?
+  branch      Branch?  @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  reviews     Review[]
+  wishlist    Wishlist[]
+  orderItems  OrderItem[]
+
+  @@index([shopId])
+  @@index([categoryId])
+}
+
+model MetalRate {
+  id        String   @id @default(cuid())
+  shopId    String
+  shop      Shop     @relation(fields: [shopId], references: [id])
+  metal     String
+  perGram   Int
+  updatedAt DateTime @default(now())
+
+  @@unique([shopId, metal])
+}
+
+model Order {
+  id        String        @id @default(cuid())
+  number    String        @unique
+  userId    String?
+  user      User?         @relation(fields: [userId], references: [id])
+  payment   PaymentMethod
+  status    OrderStatus   @default(PENDING)
+  total     Int
+  address   Json
+  createdAt DateTime      @default(now())
+  items     OrderItem[]
+}
+
+// One order can contain items from several shops; each shop fulfils its own items.
+model OrderItem {
+  id        String      @id @default(cuid())
+  orderId   String
+  order     Order       @relation(fields: [orderId], references: [id])
+  productId String
+  product   Product     @relation(fields: [productId], references: [id])
+  shopId    String
+  shop      Shop        @relation(fields: [shopId], references: [id])
+  branchId  String?
+  branch    Branch?     @relation(fields: [branchId], references: [id], onDelete: SetNull)
+  size      String?
+  qty       Int
+  price     Int
+  status    OrderStatus @default(PENDING)
+}
+
+model Review {
+  id        String   @id @default(cuid())
+  rating    Int
+  text      String
+  createdAt DateTime @default(now())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id])
+  shopId    String?
+  shop      Shop?    @relation(fields: [shopId], references: [id])
+  productId String?
+  product   Product? @relation(fields: [productId], references: [id])
+}
+
+model Wishlist {
+  userId    String
+  user      User    @relation(fields: [userId], references: [id])
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+
+  @@id([userId, productId])
+}
+
+enum ApplicationStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+// Shop registration requests, reviewed by an admin before a Shop is created.
+model ShopApplication {
+  id           String            @id @default(cuid())
+  ownerName    String
+  shopName     String
+  email        String
+  phone        String
+  address      String
+  city         String
+  district     String
+  registration String
+  panVat       String?
+  files        Json?
+  status       ApplicationStatus @default(PENDING)
+  createdAt    DateTime          @default(now())
+}
+
+// Homepage / collections page cards, managed by the super admin.
+model Collection {
+  id        String @id @default(cuid())
+  slug      String @unique
+  name      String
+  blurb     String?
+  image     String?
+  sortOrder Int    @default(0)
+}
+
+// Editable site content (home page images and testimonials), managed by the super admin.
+model SiteContent {
+  key   String @id
+  value Json
+}
