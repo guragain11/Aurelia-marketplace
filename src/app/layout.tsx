@@ -1,9 +1,10 @@
 import type { Metadata } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Cormorant_Garamond, Montserrat } from 'next/font/google';
 import './globals.css';
 import { StoreProvider } from '@/lib/store';
 import { SiteHeader } from '@/components/site-header';
 import { SiteFooter } from '@/components/site-footer';
+import { MotionProvider, ScrollProgress } from '@/components/motion';
 import { SITE } from '@/lib/data';
 import { listCategories } from '@/lib/queries';
 
@@ -11,8 +12,8 @@ import { listCategories } from '@/lib/queries';
 // (the build machine has no database access and would otherwise fail while prerendering).
 export const dynamic = 'force-dynamic';
 
-const serif = Cormorant_Garamond({ subsets: ['latin'], weight: ['400', '500', '600'], variable: '--font-serif' });
-const sans = Inter({ subsets: ['latin'], variable: '--font-sans' });
+const serif = Cormorant_Garamond({ subsets: ['latin'], weight: ['400', '500', '600'], style: ['normal', 'italic'], variable: '--font-serif', display: 'swap' });
+const sans = Montserrat({ subsets: ['latin'], weight: ['300', '400', '500', '600'], variable: '--font-sans', display: 'swap' });
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE.url),
@@ -26,11 +27,15 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${serif.variable} ${sans.variable}`}>
       <body>
+        <a href="#main" className="sr-only z-[70] bg-ink px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-3 focus:top-3">Skip to content</a>
+        <MotionProvider>
         <StoreProvider>
+          <ScrollProgress />
           <SiteHeader />
-          <main>{children}</main>
+          <main id="main">{children}</main>
           <SiteFooter categories={categories} />
         </StoreProvider>
+        </MotionProvider>
       </body>
     </html>
   );

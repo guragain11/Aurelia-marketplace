@@ -15,36 +15,42 @@ export function ProductCard({ p, priority }: { p: Product; priority?: boolean })
 
   return (
     <article className="group">
-      <div className="relative aspect-[4/5] overflow-hidden bg-bone">
-        <Link href={`/products/${p.slug}`} aria-label={p.name}>
+      <div className="sheen relative aspect-[4/5] overflow-hidden bg-bone">
+        <Link href={`/products/${p.slug}`} aria-label={p.name} className="absolute inset-0">
           <Photo src={p.images[0]} alt={`${p.name} — ${p.purity} ${p.material.toLowerCase()} ${p.category.replace('-', ' ')}`} priority={priority}
             sizes="(max-width:640px) 50vw, (max-width:1280px) 33vw, 25vw"
-            className="transition-transform duration-700 ease-out group-hover:scale-[1.04]" />
+            className="transition-[transform,opacity] duration-[1.1s] ease-lux group-hover:scale-[1.06]" />
+          {p.images[1] && (
+            <Photo src={p.images[1]} alt="" sizes="(max-width:640px) 50vw, (max-width:1280px) 33vw, 25vw"
+              className="opacity-0 transition-[transform,opacity] duration-[1.1s] ease-lux group-hover:scale-[1.03] group-hover:opacity-100 max-md:hidden" />
+          )}
         </Link>
-        {p.badge && <span className="absolute left-3 top-3 bg-white/95 px-2 py-1 text-[10px] uppercase tracking-[0.16em]">{p.badge}</span>}
+        {p.badge && <span className="pointer-events-none absolute left-3 top-3 z-[3] bg-white/90 px-2.5 py-1 text-[9.5px] font-medium uppercase tracking-[0.2em] backdrop-blur">{p.badge}</span>}
         <button
           onClick={() => toggleWish(p.slug)}
-          aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'} aria-pressed={wished}
-          className="absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/95 transition-colors hover:text-gold-dark"
+          aria-label={wished ? `Remove ${p.name} from wishlist` : `Add ${p.name} to wishlist`} aria-pressed={wished}
+          className="absolute right-2 top-2 z-[3] grid h-11 w-11 place-items-center rounded-full bg-white/85 backdrop-blur transition-[transform,color] duration-300 hover:scale-110 hover:text-gold-dark active:scale-90"
         >
-          <Heart size={16} className={clsx(wished && 'fill-gold text-gold')} />
+          <Heart size={16} className={clsx('transition-transform duration-300', wished && 'scale-110 fill-gold text-gold')} />
         </button>
         <button
           onClick={() => setQuick(true)}
-          className="absolute inset-x-3 bottom-3 flex items-center justify-center gap-2 bg-white/95 py-2.5 text-[11px] uppercase tracking-[0.16em] opacity-100 transition-all hover:bg-ink hover:text-white md:translate-y-2 md:opacity-0 md:group-hover:translate-y-0 md:group-hover:opacity-100 md:focus-visible:translate-y-0 md:focus-visible:opacity-100"
+          className="absolute inset-x-3 bottom-3 z-[3] flex min-h-[44px] items-center justify-center gap-2 bg-white/90 text-[10.5px] font-medium uppercase tracking-[0.2em] backdrop-blur transition-all duration-500 ease-lux hover:bg-noir hover:text-white md:translate-y-[calc(100%+12px)] md:group-hover:translate-y-0 md:focus-visible:translate-y-0"
         >
-          <Eye size={14} /> Quick view
+          <Eye size={14} aria-hidden /> Quick view
         </button>
       </div>
-      <div className="pt-3">
-        <Link href={`/products/${p.slug}`} className="block text-[13px] leading-snug hover:text-gold-dark">{p.name}</Link>
-        <p className="mt-1 text-[13px] font-medium">{npr(p.price)}</p>
-        <p className="mt-0.5 text-[12px] text-muted">{p.purity} {p.material} · {p.weight} g</p>
-        <p className="mt-0.5 text-[12px] text-muted">
-          by <Link href={`/shops/${p.shop}`} className="underline-offset-2 hover:text-gold-dark hover:underline">{p.shopName}</Link>
+      <div className="pt-4">
+        <p className="text-[10.5px] uppercase tracking-[0.2em] text-muted">
+          <Link href={`/shops/${p.shop}`} className="transition-colors hover:text-gold-dark">{p.shopName}</Link>
         </p>
-        <Link href={`/products/${p.slug}`} className="mt-2 inline-block border-b border-ink/40 pb-0.5 text-[10.5px] uppercase tracking-[0.18em] hover:border-gold hover:text-gold-dark">
-          View product
+        <Link href={`/products/${p.slug}`} className="mt-1.5 block font-serif text-[19px] leading-snug transition-colors hover:text-gold-dark">{p.name}</Link>
+        <div className="mt-1.5 flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+          <p className="price text-[14px] font-medium">{npr(p.price)}</p>
+          <p className="text-[11.5px] text-muted">{p.purity} {p.material} · {p.weight} g</p>
+        </div>
+        <Link href={`/products/${p.slug}`} className="group/v mt-3 inline-flex items-center gap-1.5 text-[10.5px] font-medium uppercase tracking-[0.2em] text-ink/70 hover:text-gold-dark">
+          View product <span aria-hidden className="transition-transform duration-300 group-hover/v:translate-x-1">→</span>
         </Link>
       </div>
       {quick && <QuickView p={p} onClose={() => setQuick(false)} />}
@@ -66,7 +72,7 @@ function QuickView({ p, onClose }: { p: Product; onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="dialog" aria-modal="true" aria-label={`Quick view ${p.name}`}>
-      <div className="absolute inset-0 bg-ink/50" onClick={onClose} />
+      <div className="absolute inset-0 bg-noir/60 backdrop-blur-sm" onClick={onClose} />
       <div className="relative grid max-h-[90vh] w-full max-w-3xl overflow-auto bg-white md:grid-cols-2">
         <button onClick={onClose} aria-label="Close" className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-full bg-white"><X size={18} /></button>
         <div className="relative aspect-square bg-bone md:aspect-auto md:min-h-[420px]">
